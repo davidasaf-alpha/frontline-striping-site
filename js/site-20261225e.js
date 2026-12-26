@@ -47,6 +47,9 @@
   var EMAIL = 'frontlinestriping@yahoo.com';
   function say(msg) { status.textContent = msg; }
 
+  // Google Ads: count a quote request (Paco's tag GTM-P77HPBCV loads Ads tag AW-18657352217).
+  function countQuote() { try { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('event', 'conversion', { send_to: 'AW-18657352217/rEvICMOM99QdEJm0wsBF', value: 1.0, currency: 'USD' }); window.dataLayer.push({ event: 'quote_request' }); } catch (x) {} }
+
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var first = f.elements.first, phone = f.elements.phone, bad = null;
@@ -60,6 +63,7 @@
         : (es ? 'Por favor escriba su teléfono con código de área (10 números).' : 'Please type your phone number with area code (10 digits).'));
       return;
     }
+    countQuote();
     var v = function (k) { return (f.elements[k] && f.elements[k].value || '').trim(); };
     var endpoint = f.getAttribute('data-endpoint');
     if (endpoint) { // a form service was plugged in (see README)
@@ -85,3 +89,6 @@
     say(es ? 'Se abrió su correo. Presione Enviar allí. Si no se abrió, llame al 832-892-4417.' : 'Your email app should be open now. Press Send there. If nothing opened, call 832-892-4417.');
   });
 })();
+
+// Taps on the phone number: tell Tag Manager (event phone_click) so calls from the website can be counted.
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (!a) return; try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'phone_click' }); } catch (x) {} });
