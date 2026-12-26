@@ -72,7 +72,13 @@
     fetch(f.getAttribute('data-endpoint'), { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw 0; }); })
       .then(function () { countQuote(); f.reset(); say(es ? '¡Lo recibimos! Gracias. Le llamaremos pronto.' : 'We got it! Thank you. We will call you soon.'); })
-      .catch(function () { say(es ? 'No se pudo enviar. Por favor llame al 832-892-4417.' : 'It did not send. Please call 832-892-4417.'); })
+      .catch(function () { // service down: open the email app with everything filled in, so the request is never lost
+        var v = function (k) { return (f.elements[k] && f.elements[k].value || '').trim(); };
+        var subject = (es ? 'Solicitud de cotización - ' : 'Quote request - ') + v('city') + ' - ' + v('job');
+        var lines = [(es ? 'Nombre: ' : 'Name: ') + (v('first') + ' ' + v('last')).trim(), (es ? 'Teléfono: ' : 'Phone: ') + v('phone'), (es ? 'Correo: ' : 'Email: ') + v('email'), (es ? 'Dirección del servicio: ' : 'Service address: ') + v('address'), (es ? 'Ciudad: ' : 'City: ') + v('city'), (es ? 'Trabajo: ' : 'Job: ') + v('job'), '', v('message')];
+        location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+        say(es ? 'No se pudo enviar desde la página. Se abrió su correo: presione Enviar, o llame al 832-892-4417.' : 'It did not send from the page. Your email app opened: press Send there, or call 832-892-4417.');
+      })
       .then(function () { btn.disabled = false; });
   });
 })();
