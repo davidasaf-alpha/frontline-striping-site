@@ -63,30 +63,17 @@
         : (es ? 'Por favor escriba su teléfono con código de área (10 números).' : 'Please type your phone number with area code (10 digits).'));
       return;
     }
-    countQuote();
-    var v = function (k) { return (f.elements[k] && f.elements[k].value || '').trim(); };
-    var endpoint = f.getAttribute('data-endpoint');
-    if (endpoint) { // a form service was plugged in (see README)
-      var body = new URLSearchParams(new FormData(f)).toString();
-      say(es ? 'Enviando…' : 'Sending…');
-      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: body })
-        .then(function (r) { if (!r.ok) throw 0; f.reset(); say(es ? '¡Gracias! Recibimos su solicitud. Le llamaremos pronto.' : 'Thank you! We got your request and will call you soon.'); })
-        .catch(function () { say(es ? 'No se pudo enviar. Por favor llame al 832-892-4417.' : 'It did not send. Please call 832-892-4417.'); });
-      return;
-    }
-    // No form service yet: open the visitor's email app with everything filled in. Nothing is sent until they press Send there.
-    var subject = (es ? 'Solicitud de cotización - ' : 'Quote request - ') + v('city') + ' - ' + v('job');
-    var lines = [
-      (es ? 'Nombre: ' : 'Name: ') + (v('first') + ' ' + v('last')).trim(),
-      (es ? 'Teléfono: ' : 'Phone: ') + v('phone'),
-      (es ? 'Correo: ' : 'Email: ') + v('email'),
-      (es ? 'Dirección del servicio: ' : 'Service address: ') + v('address'),
-      (es ? 'Ciudad: ' : 'City: ') + v('city'),
-      (es ? 'Trabajo: ' : 'Job: ') + v('job'),
-      '', v('message'), '', (es ? '(Enviado desde la página: ' : '(Sent from page: ') + location.href + ')'
-    ];
-    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-    say(es ? 'Se abrió su correo. Presione Enviar allí. Si no se abrió, llame al 832-892-4417.' : 'Your email app should be open now. Press Send there. If nothing opened, call 832-892-4417.');
+    if (f.elements._honey && f.elements._honey.value) return; // spam bot
+    var files = f.elements.attachment ? f.elements.attachment.files : [], total = 0;
+    for (var i = 0; i < files.length; i++) total += files[i].size;
+    if (files.length > 3 || total > 5 * 1024 * 1024) { say(es ? 'Máximo 3 fotos y 5 MB en total. Quite alguna foto.' : 'Up to 3 photos and 5 MB total, please. Remove a photo.'); return; }
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    say(es ? 'Enviando…' : 'Sending…');
+    fetch(f.getAttribute('data-endpoint'), { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw 0; }); })
+      .then(function () { countQuote(); f.reset(); say(es ? '¡Lo recibimos! Gracias. Le llamaremos pronto.' : 'We got it! Thank you. We will call you soon.'); })
+      .catch(function () { say(es ? 'No se pudo enviar. Por favor llame al 832-892-4417.' : 'It did not send. Please call 832-892-4417.'); })
+      .then(function () { btn.disabled = false; });
   });
 })();
 
