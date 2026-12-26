@@ -90,5 +90,5 @@
   });
 })();
 
-// Taps on the phone number: tell Tag Manager (event phone_click) so calls from the website can be counted.
-document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (!a) return; try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'phone_click' }); } catch (x) {} });
+// Taps on the phone number: count a Google Ads 'Click to call' conversion and tell Tag Manager (event phone_click).
+document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (!a) return; try { window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; window.gtag('event', 'conversion', { send_to: 'AW-18657352217/YYFYCN_-tdUdEJm0wsBF', value: 1.0, currency: 'USD' }); window.dataLayer.push({ event: 'phone_click' }); } catch (x) {} });
