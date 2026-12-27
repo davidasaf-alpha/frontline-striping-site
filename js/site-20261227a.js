@@ -23,6 +23,35 @@
     cmp.addEventListener('input', mv); mv();
   }
 
+  // Promo video: only the cover picture is on the page. A tap swaps in the player and starts it with sound
+  // (phones get 720p, computers 1080p; captions EN / ES). Without JavaScript the link opens the video file.
+  [].forEach.call(document.querySelectorAll('a.vplay'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var big = window.matchMedia('(min-width:900px)').matches && !(navigator.connection && navigator.connection.saveData);
+      var v = document.createElement('video'), im = a.querySelector('img');
+      v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      v.poster = (im && (im.currentSrc || im.src)) || '';
+      v.setAttribute('aria-label', a.getAttribute('aria-label'));
+      v.src = a.getAttribute(big ? 'data-v1080' : 'data-v720');
+      var t = document.createElement('track');
+      t.kind = 'captions'; t.src = a.getAttribute('data-cc'); t.srclang = a.getAttribute('data-cclang'); t.label = a.getAttribute('data-cclabel');
+      v.appendChild(t);
+      a.parentNode.replaceChild(v, a);
+      var p = v.play(); if (p && p.catch) p.catch(function () {}); // if the phone blocks it, the play button on the player still works
+      try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'video_play' }); } catch (x) {}
+    });
+  });
+
+  // Light fade-in on scroll (sections below the first screen only; nothing hides when the browser can't do it)
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    [].forEach.call(document.querySelectorAll('main .band .in > *, main .lot'), function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add('rv0'); io.observe(el);
+    });
+  }
+
   // Photo lightbox (the links still open the photo when JavaScript is off)
   var dlg = $('dlg'), items = [].slice.call(document.querySelectorAll('a[data-g]')), gi = 0;
   if (dlg && items.length && dlg.showModal) {
@@ -52,7 +81,7 @@
 
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var first = f.elements.first, phone = f.elements.phone, bad = null;
+    var first = f.elements.namedItem('name'), phone = f.elements.phone, bad = null;
     [first, phone].forEach(function (el) { el.removeAttribute('aria-invalid'); });
     if (!first.value.trim()) bad = first;
     else if (phone.value.replace(/\D/g, '').length < 10) bad = phone;
@@ -74,10 +103,10 @@
       .then(function () { countQuote(); f.reset(); say(es ? '¡Lo recibimos! Gracias. Le llamaremos pronto.' : 'We got it! Thank you. We will call you soon.'); })
       .catch(function () { // service down: open the email app with everything filled in, so the request is never lost
         var v = function (k) { return (f.elements[k] && f.elements[k].value || '').trim(); };
-        var subject = (es ? 'Solicitud de cotización - ' : 'Quote request - ') + v('city') + ' - ' + v('job');
-        var lines = [(es ? 'Nombre: ' : 'Name: ') + (v('first') + ' ' + v('last')).trim(), (es ? 'Teléfono: ' : 'Phone: ') + v('phone'), (es ? 'Correo: ' : 'Email: ') + v('email'), (es ? 'Dirección del servicio: ' : 'Service address: ') + v('address'), (es ? 'Ciudad: ' : 'City: ') + v('city'), (es ? 'Trabajo: ' : 'Job: ') + v('job'), '', v('message')];
+        var subject = (es ? 'Solicitud de cotización - ' : 'Quote request - ') + v('job');
+        var lines = [(es ? 'Nombre: ' : 'Name: ') + v('name'), (es ? 'Teléfono: ' : 'Phone: ') + v('phone'), (es ? 'Trabajo: ' : 'Job: ') + v('job'), (es ? 'Página: ' : 'Page: ') + v('page')];
         location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-        say(es ? 'No se pudo enviar desde la página. Se abrió su correo: presione Enviar, o llame al 832-892-4417.' : 'It did not send from the page. Your email app opened: press Send there, or call 832-892-4417.');
+        say(es ? 'No se pudo enviar desde la página. Se abrió su correo: presione Enviar, o llame al (832) 892-4417.' : 'It did not send from the page. Your email app opened: press Send there, or call (832) 892-4417.');
       })
       .then(function () { btn.disabled = false; });
   });
