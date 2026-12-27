@@ -82,7 +82,7 @@ ol.steps3{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-c
 @media (prefers-reduced-motion:reduce){.js .rv0{opacity:1;transform:none}}
 form label .note{display:block;margin-top:4px;font-weight:400}
 a[href^="tel:"]{white-space:nowrap}
-.rc{margin:-12px 0 32px;font-size:18px;line-height:1.5}.rc .soft{margin-right:6px}.rc b{font-weight:600}
+.rc2{margin:-24px 0 32px;color:var(--soft)}.rc{margin:-12px 0 32px;font-size:18px;line-height:1.5}.rc .soft{margin-right:6px}.rc b{font-weight:600}
 @media(min-width:861px) and (max-width:1240px){header .btn{display:inline-flex}}
 @media(min-width:1000px){.trust ul{flex-wrap:nowrap;gap:18px}.trust li{white-space:nowrap;font-size:14.5px}}
 @media(max-width:540px){.grid.gal{grid-template-columns:1fr 1fr;gap:10px}.gal figcaption{font-size:14px}.grid:has(>.card){gap:14px}.card{display:grid;grid-template-columns:116px minmax(0,1fr);gap:2px 14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}.card img{grid-row:span 2;margin:0;aspect-ratio:1}.card h3{font-size:18px;align-self:end}.card p{margin:0;font-size:15px;align-self:start}}
