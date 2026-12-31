@@ -1,5 +1,5 @@
 // Frontline Striping sample site: phone menu, before/after slider, photo lightbox and quote form.
-// Same behavior as David's pick (frontline-pick/index.html), made for separate pages. Small on purpose.
+// Same behavior as the owner's pick (frontline-pick/index.html), made for separate pages. Small on purpose.
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var es = document.documentElement.lang === 'es';
